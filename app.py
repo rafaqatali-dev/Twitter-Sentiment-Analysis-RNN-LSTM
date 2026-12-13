@@ -115,18 +115,19 @@ CSS = """
 }
 html,body,[class*="css"]{font-family:'Inter',sans-serif;color:var(--ink);}
 .stApp{background:#050a18;}
+[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:transparent;}
 header[data-testid="stHeader"]{background:transparent;}
 [data-testid="stToolbar"],footer{display:none!important;}
 .block-container{max-width:1180px;padding-top:2.2rem;padding-bottom:3rem;
-  position:relative;z-index:2;}
+  position:relative;z-index:1;}
 
-/* ---- rotating airplane background ---- */
-.bg-slideshow{position:fixed;inset:0;z-index:0;overflow:hidden;background:#050a18;}
+/* ---- rotating airplane background (behind all content) ---- */
+.bg-slideshow{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#050a18;}
 .bg-slide{position:absolute;inset:-4%;background-size:cover;background-position:center;
   opacity:0;animation:bgfade 42s infinite,bgzoom 42s infinite;}
 @keyframes bgfade{0%{opacity:0}4%{opacity:1}16.6%{opacity:1}21%{opacity:0}100%{opacity:0}}
 @keyframes bgzoom{0%{transform:scale(1)}21%{transform:scale(1.09)}100%{transform:scale(1.09)}}
-.bg-overlay{position:fixed;inset:0;z-index:1;pointer-events:none;
+.bg-overlay{position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,rgba(4,9,24,.72) 0%,rgba(4,9,24,.55) 34%,
              rgba(4,9,24,.78) 72%,rgba(3,6,16,.94) 100%);}
 
