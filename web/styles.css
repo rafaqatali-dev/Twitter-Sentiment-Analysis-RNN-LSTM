@@ -220,3 +220,44 @@ table.battle td.win{color:#fff;font-weight:800}
   font-size:.93rem;line-height:1.75;position:relative;z-index:2}
 .footer b{color:#fff}
 .footer-small{font-size:.84rem;opacity:.85}
+
+/* ---------- interactive results ---------- */
+.cmp-row{display:grid;grid-template-columns:190px 1fr;gap:1rem;align-items:center;
+  padding:.85rem 0;border-bottom:1px solid rgba(148,197,255,.12)}
+.cmp-row:last-of-type{border-bottom:none}
+@media(max-width:700px){.cmp-row{grid-template-columns:1fr}}
+.cmp-name{font-weight:700;color:#fff;font-family:'Sora',sans-serif;font-size:.95rem}
+.cmp-line{display:grid;grid-template-columns:76px 1fr 60px;align-items:center;
+  gap:.7rem;margin:.32rem 0;font-size:.88rem}
+.cmp-tag{color:var(--muted);font-weight:700;font-size:.78rem;letter-spacing:.04em}
+.cmp-tag-win{color:var(--cyan)}
+.cmp-fill{height:100%;width:0;border-radius:999px;
+  transition:width 1.15s cubic-bezier(.22,1,.36,1)}
+.reveal.in .cmp-fill{width:var(--w)}
+.cmp-rnn{background:linear-gradient(90deg,#475569,#94a3b8)}
+.cmp-lstm{background:linear-gradient(90deg,#0284c7,var(--cyan) 55%,var(--violet));
+  box-shadow:0 4px 16px rgba(56,189,248,.45)}
+.cmp-pc{background:linear-gradient(90deg,#0e7490,#22d3ee)}
+.cm-toggle{display:flex;gap:.55rem;margin:.4rem 0 1rem}
+.cm-btn{background:rgba(56,189,248,.08);color:var(--muted);
+  border:1px solid var(--border);border-radius:999px;padding:.45rem 1.05rem;
+  font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;transition:all .22s}
+.cm-btn:hover{color:#fff;border-color:var(--sky)}
+.cm-btn.active{background:linear-gradient(92deg,#0284c7,var(--cyan));
+  color:#fff;border-color:transparent;box-shadow:0 10px 26px rgba(2,132,199,.45)}
+.cm-grid{display:grid;grid-template-columns:64px repeat(3,1fr);gap:.45rem;
+  align-items:stretch}
+.cm-corner,.cm-colhead,.cm-rowhead{display:flex;align-items:center;
+  justify-content:center;color:var(--muted);font-size:.78rem;font-weight:700;
+  letter-spacing:.03em;text-align:center}
+.cm-cell{border-radius:14px;padding:1.05rem .3rem;text-align:center;cursor:pointer;
+  font-family:'Sora',sans-serif;font-weight:800;font-size:1.25rem;color:#fff;
+  border:1px solid rgba(148,197,255,.18);transition:transform .18s,box-shadow .18s;
+  animation:rise .5s ease both}
+.cm-cell small{display:block;font-family:'Inter',sans-serif;font-weight:600;
+  font-size:.72rem;opacity:.85;margin-top:.15rem}
+.cm-cell:hover,.cm-cell.sel{transform:scale(1.06);
+  box-shadow:0 14px 32px rgba(0,0,0,.45);border-color:rgba(255,255,255,.65)}
+.cm-explain{min-height:2.6em;margin-top:.95rem;padding:.7rem .95rem;border-radius:12px;
+  background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.3);
+  color:#dbeafe;font-size:.92rem;line-height:1.5}

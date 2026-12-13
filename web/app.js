@@ -280,6 +280,80 @@ if (typeof document !== "undefined") {
     renderHistory();
   });
 
+  /* ----- interactive confusion matrix ----- */
+  const CM_DATA = {
+    rnn: [[743, 117, 48], [89, 173, 44], [33, 37, 159]],
+    lstm: [[773, 93, 42], [85, 182, 39], [36, 20, 173]]
+  };
+  const CM_LABELS = ["Negative", "Neutral", "Positive"];
+  const cmGrid = document.getElementById("cmGrid");
+  const cmExplain = document.getElementById("cmExplain");
+
+  function renderConfusionMatrix(model) {
+    const matrix = CM_DATA[model];
+    const max = Math.max.apply(null, matrix.flat());
+    cmGrid.innerHTML = "";
+    const corner = document.createElement("div");
+    corner.className = "cm-corner";
+    corner.textContent = "True \\ Pred";
+    cmGrid.appendChild(corner);
+    CM_LABELS.forEach((label) => {
+      const head = document.createElement("div");
+      head.className = "cm-colhead";
+      head.textContent = label;
+      cmGrid.appendChild(head);
+    });
+    matrix.forEach((row, i) => {
+      const rowHead = document.createElement("div");
+      rowHead.className = "cm-rowhead";
+      rowHead.textContent = CM_LABELS[i];
+      cmGrid.appendChild(rowHead);
+      const rowTotal = row.reduce((a, b) => a + b, 0);
+      row.forEach((count, j) => {
+        const cell = document.createElement("div");
+        cell.className = "cm-cell";
+        const alpha = 0.14 + 0.8 * (count / max);
+        cell.style.background = i === j
+          ? "rgba(5,150,105," + alpha.toFixed(2) + ")"
+          : "rgba(225,29,72," + (alpha * 0.85).toFixed(2) + ")";
+        cell.style.animationDelay = (i * 3 + j) * 0.05 + "s";
+        cell.innerHTML = count + "<small>" +
+          (count / rowTotal * 100).toFixed(1) + "%" +
+          (i === j ? " ✓" : "") + "</small>";
+        const explain = () => {
+          cmGrid.querySelectorAll(".cm-cell").forEach(
+            (c) => c.classList.remove("sel"));
+          cell.classList.add("sel");
+          cmExplain.textContent = i === j
+            ? "✅ " + count + " " + CM_LABELS[i].toLowerCase() +
+              " tweets were correctly predicted as " +
+              CM_LABELS[j].toLowerCase() + " (" +
+              (count / rowTotal * 100).toFixed(1) + "% of all " +
+              CM_LABELS[i].toLowerCase() + " tweets)."
+            : "❌ " + count + " " + CM_LABELS[i].toLowerCase() +
+              " tweets were mistakenly predicted as " +
+              CM_LABELS[j].toLowerCase() + " (" +
+              (count / rowTotal * 100).toFixed(1) + "% of all " +
+              CM_LABELS[i].toLowerCase() + " tweets).";
+        };
+        cell.addEventListener("mouseenter", explain);
+        cell.addEventListener("click", explain);
+        cmGrid.appendChild(cell);
+      });
+    });
+    cmExplain.textContent =
+      "Hover or tap a cell to see what it means. Diagonal (green) = correct.";
+  }
+  document.querySelectorAll(".cm-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".cm-btn").forEach(
+        (b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderConfusionMatrix(btn.getAttribute("data-cm"));
+    });
+  });
+  if (cmGrid) renderConfusionMatrix("lstm");
+
   btnEl.addEventListener("click", analyze);
   inputEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) analyze();

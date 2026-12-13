@@ -225,28 +225,111 @@
     <div class="glass reveal">
       <h2 class="sec-title">📊 Results — RNN vs LSTM</h2>
       <p class="sec-sub">Evaluated on the held-out test set (1,443 tweets).
-        Winner selected by validation macro-F1.</p>
+        Winner selected by validation macro-F1. Hover or tap the confusion
+        matrix cells to explore the predictions.</p>
+
       <div class="card">
-        <table class="battle">
-          <tr><th>Metric</th><th>Simple RNN</th><th>LSTM ⭐</th></tr>
-          <tr><td>Validation accuracy</td><td>75.3%</td><td class="win">77.6%</td></tr>
-          <tr><td>Validation macro-F1</td><td>0.693</td><td class="win">0.712</td></tr>
-          <tr><td>Test accuracy</td><td>74.5%</td><td class="win">78.2%</td></tr>
-          <tr><td>Test macro-F1</td><td>0.682</td><td class="win">0.727</td></tr>
-        </table>
-        <p class="card-caption">The LSTM's gating mechanism remembers context better than a
-          plain RNN — it is the model deployed in the live demo above.</p>
+        <h3>🏆 Model comparison</h3>
+        <div class="cmp-row">
+          <div class="cmp-name">Validation accuracy</div>
+          <div class="cmp-bars">
+            <div class="cmp-line"><span class="cmp-tag">RNN</span>
+              <div class="bar-track"><div class="cmp-fill cmp-rnn" style="--w:75.3%"></div></div>
+              <span class="bar-pct">75.3%</span></div>
+            <div class="cmp-line"><span class="cmp-tag cmp-tag-win">LSTM ⭐</span>
+              <div class="bar-track"><div class="cmp-fill cmp-lstm" style="--w:77.6%"></div></div>
+              <span class="bar-pct">77.6%</span></div>
+          </div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-name">Validation macro-F1</div>
+          <div class="cmp-bars">
+            <div class="cmp-line"><span class="cmp-tag">RNN</span>
+              <div class="bar-track"><div class="cmp-fill cmp-rnn" style="--w:69.3%"></div></div>
+              <span class="bar-pct">0.693</span></div>
+            <div class="cmp-line"><span class="cmp-tag cmp-tag-win">LSTM ⭐</span>
+              <div class="bar-track"><div class="cmp-fill cmp-lstm" style="--w:71.2%"></div></div>
+              <span class="bar-pct">0.712</span></div>
+          </div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-name">Test accuracy</div>
+          <div class="cmp-bars">
+            <div class="cmp-line"><span class="cmp-tag">RNN</span>
+              <div class="bar-track"><div class="cmp-fill cmp-rnn" style="--w:74.5%"></div></div>
+              <span class="bar-pct">74.5%</span></div>
+            <div class="cmp-line"><span class="cmp-tag cmp-tag-win">LSTM ⭐</span>
+              <div class="bar-track"><div class="cmp-fill cmp-lstm" style="--w:78.2%"></div></div>
+              <span class="bar-pct">78.2%</span></div>
+          </div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-name">Test macro-F1</div>
+          <div class="cmp-bars">
+            <div class="cmp-line"><span class="cmp-tag">RNN</span>
+              <div class="bar-track"><div class="cmp-fill cmp-rnn" style="--w:68.2%"></div></div>
+              <span class="bar-pct">0.682</span></div>
+            <div class="cmp-line"><span class="cmp-tag cmp-tag-win">LSTM ⭐</span>
+              <div class="bar-track"><div class="cmp-fill cmp-lstm" style="--w:72.7%"></div></div>
+              <span class="bar-pct">0.727</span></div>
+          </div>
+        </div>
+        <p class="card-caption">The LSTM beats the plain RNN on every metric — its gating
+          mechanism remembers context better. It is the model deployed in the live demo above.</p>
       </div>
+
       <div class="grid-2-eq">
         <div class="card">
           <img src="assets/training_curves.png" alt="Training and validation loss and accuracy curves for RNN and LSTM">
           <p class="card-caption">Training curves (loss &amp; accuracy).</p>
         </div>
         <div class="card">
-          <img src="assets/confusion_matrix_lstm.png" alt="LSTM confusion matrix on the test set">
-          <p class="card-caption">LSTM confusion matrix — neutral is the hardest class,
-            as expected.</p>
+          <h3>🎯 Confusion matrix (test set)</h3>
+          <div class="cm-toggle">
+            <button type="button" class="cm-btn" data-cm="rnn">Simple RNN</button>
+            <button type="button" class="cm-btn active" data-cm="lstm">LSTM ⭐</button>
+          </div>
+          <div class="cm-grid" id="cmGrid"></div>
+          <p class="cm-explain" id="cmExplain">Hover or tap a cell to see what it means.</p>
+          <p class="card-caption">Rows = true label · Columns = predicted label ·
+            Diagonal (green) = correct predictions. Neutral is the hardest class.</p>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:1.4rem">
+        <h3>🔍 LSTM per-class performance (test set)</h3>
+        <div class="cmp-row">
+          <div class="cmp-name">🔴 Negative</div>
+          <div class="cmp-bars"><div class="cmp-line"><span class="cmp-tag">Precision</span>
+              <div class="bar-track"><div class="cmp-fill cmp-pc" style="--w:86.5%"></div></div>
+              <span class="bar-pct">0.865</span></div><div class="cmp-line"><span class="cmp-tag">Recall</span>
+              <div class="bar-track"><div class="cmp-fill cmp-pc" style="--w:85.1%"></div></div>
+              <span class="bar-pct">0.851</span></div><div class="cmp-line"><span class="cmp-tag">F1</span>
+              <div class="bar-track"><div class="cmp-fill cmp-pc" style="--w:85.8%"></div></div>
+              <span class="bar-pct">0.858</span></div></div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-name">🟡 Neutral</div>
+          <div class="cmp-bars"><div class="cmp-line"><span class="cmp-tag">Precision</span>
+              <div class="bar-track"><div class="cmp-fill cmp-pc" style="--w:61.7%"></div></div>
+              <span class="bar-pct">0.617</span></div><div class="cmp-line"><span class="cmp-tag">Recall</span>
+              <div class="bar-track"><div class="cmp-fill cmp-pc" style="--w:59.5%"></div></div>
+              <span class="bar-pct">0.595</span></div><div class="cmp-line"><span class="cmp-tag">F1</span>
+              <div class="bar-track"><div class="cmp-fill cmp-pc" style="--w:60.6%"></div></div>
+              <span class="bar-pct">0.606</span></div></div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-name">🟢 Positive</div>
+          <div class="cmp-bars"><div class="cmp-line"><span class="cmp-tag">Precision</span>
+              <div class="bar-track"><div class="cmp-fill cmp-pc" style="--w:68.1%"></div></div>
+              <span class="bar-pct">0.681</span></div><div class="cmp-line"><span class="cmp-tag">Recall</span>
+              <div class="bar-track"><div class="cmp-fill cmp-pc" style="--w:75.5%"></div></div>
+              <span class="bar-pct">0.755</span></div><div class="cmp-line"><span class="cmp-tag">F1</span>
+              <div class="bar-track"><div class="cmp-fill cmp-pc" style="--w:71.6%"></div></div>
+              <span class="bar-pct">0.716</span></div></div>
+        </div>
+        <p class="card-caption">Negative tweets are detected best; neutral is hardest because
+          it sits between the two emotional extremes.</p>
       </div>
     </div>
   </div>

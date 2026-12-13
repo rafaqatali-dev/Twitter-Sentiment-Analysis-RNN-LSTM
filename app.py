@@ -297,6 +297,33 @@ table.battle td.win{color:#fff;font-weight:800;}
 .link-card span{color:var(--muted);font-size:.87rem;line-height:1.45;}
 .footer{text-align:center;color:var(--muted);margin-top:2.4rem;font-size:.9rem;line-height:1.7;}
 .footer b{color:#fff;}
+
+/* ---- interactive results ---- */
+.cmp-row{display:grid;grid-template-columns:190px 1fr;gap:1rem;align-items:center;
+  padding:.85rem 0;border-bottom:1px solid rgba(148,197,255,.12);}
+.cmp-name{font-weight:700;color:#fff;font-family:'Sora',sans-serif;font-size:.95rem;}
+.cmp-line{display:grid;grid-template-columns:76px 1fr 60px;align-items:center;
+  gap:.7rem;margin:.32rem 0;font-size:.88rem;}
+.cmp-tag{color:var(--muted);font-weight:700;font-size:.78rem;letter-spacing:.04em;}
+.cmp-tag-win{color:var(--cyan);}
+.cmp-fill{height:100%;border-radius:999px;width:var(--w);
+  animation:grow 1.15s cubic-bezier(.22,1,.36,1) both;}
+.cmp-rnn{background:linear-gradient(90deg,#475569,#94a3b8);}
+.cmp-lstm{background:linear-gradient(90deg,#0284c7,var(--cyan) 55%,var(--violet));
+  box-shadow:0 4px 16px rgba(56,189,248,.45);}
+.cmp-pc{background:linear-gradient(90deg,#0e7490,#22d3ee);}
+.cm-grid{display:grid;grid-template-columns:64px repeat(3,1fr);gap:.45rem;}
+.cm-corner,.cm-colhead,.cm-rowhead{display:flex;align-items:center;
+  justify-content:center;color:var(--muted);font-size:.78rem;font-weight:700;
+  text-align:center;}
+.cm-cell{border-radius:14px;padding:1.05rem .3rem;text-align:center;cursor:pointer;
+  font-family:'Sora',sans-serif;font-weight:800;font-size:1.25rem;color:#fff;
+  border:1px solid rgba(148,197,255,.18);transition:transform .18s,box-shadow .18s;}
+.cm-cell small{display:block;font-family:'Inter',sans-serif;font-weight:600;
+  font-size:.72rem;opacity:.85;margin-top:.15rem;}
+.cm-cell:hover{transform:scale(1.06);box-shadow:0 14px 32px rgba(0,0,0,.45);
+  border-color:rgba(255,255,255,.65);}
+[data-testid="stRadio"] label p{color:var(--ink)!important;font-weight:600;}
 </style>
 """
 
@@ -551,27 +578,46 @@ def main():
         render(
             '<p class="sec-title">📊 Results — RNN vs LSTM</p>'
             '<p class="sec-sub">Held-out test set (1,443 tweets). Winner '
-            'selected by validation macro-F1.</p>')
+            'selected by validation macro-F1. Hover the confusion-matrix '
+            'cells to explore the predictions.</p>')
         if metrics:
             rnn, lstm = metrics["models"]["rnn"], metrics["models"]["lstm"]
-            rows = [
-                ("Validation accuracy", "val_accuracy", pct),
-                ("Validation macro-F1", "val_macro_f1",
-                 lambda v: f"{v:.3f}"),
-                ("Test accuracy", "test_accuracy", pct),
-                ("Test macro-F1", "test_macro_f1", lambda v: f"{v:.3f}"),
+            cmp_rows = [
+                ("Validation accuracy", pct(rnn["val_accuracy"]),
+                 rnn["val_accuracy"] * 100, pct(lstm["val_accuracy"]),
+                 lstm["val_accuracy"] * 100),
+                ("Validation macro-F1", f"{rnn['val_macro_f1']:.3f}",
+                 rnn["val_macro_f1"] * 100, f"{lstm['val_macro_f1']:.3f}",
+                 lstm["val_macro_f1"] * 100),
+                ("Test accuracy", pct(rnn["test_accuracy"]),
+                 rnn["test_accuracy"] * 100, pct(lstm["test_accuracy"]),
+                 lstm["test_accuracy"] * 100),
+                ("Test macro-F1", f"{rnn['test_macro_f1']:.3f}",
+                 rnn["test_macro_f1"] * 100, f"{lstm['test_macro_f1']:.3f}",
+                 lstm["test_macro_f1"] * 100),
             ]
-            body = "".join(
-                f"<tr><td>{name}</td><td>{fmt(rnn[key])}</td>"
-                f'<td class="win">{fmt(lstm[key])}</td></tr>'
-                for name, key, fmt in rows)
-            render(
-                '<table class="battle"><tr><th>Metric</th>'
-                '<th>Simple RNN</th><th>LSTM ⭐</th></tr>'
-                f"{body}</table>"
-                '<p style="color:#a9bedd;margin-top:.8rem">The LSTM\'s '
-                'gating mechanism remembers context better than a plain RNN '
-                '— it is the model running in the demo above.</p>')
+            bars_html = '<p class="sec-title" style="font-size:1.1rem">' \
+                '🏆 Model comparison</p>'
+            for name, r_label, r_w, l_label, l_w in cmp_rows:
+                bars_html += f"""
+                <div class="cmp-row"><div class="cmp-name">{name}</div>
+                  <div>
+                    <div class="cmp-line"><span class="cmp-tag">RNN</span>
+                      <div class="bar-track"><div class="cmp-fill cmp-rnn"
+                        style="--w:{r_w:.1f}%"></div></div>
+                      <span class="bar-pct">{r_label}</span></div>
+                    <div class="cmp-line">
+                      <span class="cmp-tag cmp-tag-win">LSTM ⭐</span>
+                      <div class="bar-track"><div class="cmp-fill cmp-lstm"
+                        style="--w:{l_w:.1f}%"></div></div>
+                      <span class="bar-pct">{l_label}</span></div>
+                  </div></div>"""
+            bars_html += ('<p style="color:#a9bedd;margin-top:.8rem">The '
+                          "LSTM beats the plain RNN on every metric — its "
+                          'gating mechanism remembers context better. It is '
+                          'the model running in the demo above.</p>')
+            render(bars_html)
+
         c1, c2 = st.columns(2)
         with c1:
             chart = RESULTS / "training_curves.png"
@@ -579,11 +625,77 @@ def main():
                 st.image(str(chart), width="stretch",
                          caption="Training curves (loss & accuracy).")
         with c2:
-            chart = RESULTS / "confusion_matrix_lstm.png"
-            if chart.exists():
-                st.image(str(chart), width="stretch",
-                         caption="LSTM confusion matrix — neutral is the "
-                                 "hardest class, as expected.")
+            render('<p class="sec-title" style="font-size:1.1rem">'
+                   '🎯 Confusion matrix (test set)</p>')
+            cm_choice = st.radio(
+                "Confusion matrix model", ["LSTM ⭐", "Simple RNN"],
+                horizontal=True, label_visibility="collapsed")
+            if metrics:
+                cell = "lstm" if cm_choice.startswith("LSTM") else "rnn"
+                matrix = metrics["models"][cell]["test_confusion_matrix"]
+                names = ["Negative", "Neutral", "Positive"]
+                peak = max(max(row) for row in matrix)
+                grid = ('<div class="cm-grid">'
+                        '<div class="cm-corner">True \\ Pred</div>'
+                        + "".join(f'<div class="cm-colhead">{n}</div>'
+                                  for n in names))
+                for i, row in enumerate(matrix):
+                    grid += f'<div class="cm-rowhead">{names[i]}</div>'
+                    total = sum(row)
+                    for j, count in enumerate(row):
+                        alpha = 0.14 + 0.8 * (count / peak)
+                        if i == j:
+                            bg = f"rgba(5,150,105,{alpha:.2f})"
+                            tip = (f"{count} {names[i].lower()} tweets "
+                                   f"correctly predicted as "
+                                   f"{names[j].lower()} "
+                                   f"({count / total:.1%} of all "
+                                   f"{names[i].lower()} tweets)")
+                            mark = " ✓"
+                        else:
+                            bg = f"rgba(225,29,72,{alpha * 0.85:.2f})"
+                            tip = (f"{count} {names[i].lower()} tweets "
+                                   f"mistakenly predicted as "
+                                   f"{names[j].lower()} "
+                                   f"({count / total:.1%} of all "
+                                   f"{names[i].lower()} tweets)")
+                            mark = ""
+                        grid += (f'<div class="cm-cell" title="{tip}" '
+                                 f'style="background:{bg}">{count}'
+                                 f'<small>{count / total:.1%}{mark}</small>'
+                                 f'</div>')
+                grid += '</div>'
+                render(grid)
+                render('<p style="color:#a9bedd;font-size:.87rem;'
+                       'text-align:center;margin-top:.6rem">Rows = true '
+                       'label · Columns = predicted label · Diagonal '
+                       '(green) = correct. Hover a cell for details. '
+                       'Neutral is the hardest class.</p>')
+
+        # Per-class LSTM performance (results/classification_report.txt)
+        per_class = [
+            ("🔴 Negative", 0.8647, 0.8513, 0.8579),
+            ("🟡 Neutral", 0.6169, 0.5948, 0.6057),
+            ("🟢 Positive", 0.6811, 0.7555, 0.7164),
+        ]
+        pc_html = ('<p class="sec-title" style="font-size:1.1rem;'
+                   'margin-top:1.2rem">🔍 LSTM per-class performance '
+                   '(test set)</p>')
+        for label, prec, rec, f1 in per_class:
+            lines = ""
+            for name, val in (("Precision", prec), ("Recall", rec),
+                              ("F1", f1)):
+                lines += f"""
+                    <div class="cmp-line"><span class="cmp-tag">{name}</span>
+                      <div class="bar-track"><div class="cmp-fill cmp-pc"
+                        style="--w:{val * 100:.1f}%"></div></div>
+                      <span class="bar-pct">{val:.3f}</span></div>"""
+            pc_html += (f'<div class="cmp-row"><div class="cmp-name">'
+                        f'{label}</div><div>{lines}</div></div>')
+        pc_html += ('<p style="color:#a9bedd;margin-top:.8rem">Negative '
+                    'tweets are detected best; neutral is hardest because '
+                    'it sits between the two emotional extremes.</p>')
+        render(pc_html)
 
     # ------------------------------- links ------------------------------- #
     render(f"""
