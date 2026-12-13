@@ -56,7 +56,7 @@ RNN vs an LSTM on 14,640 tweets (Twitter US Airline Sentiment dataset).
 LSTM won with 78.2% test accuracy and is deployed in a live web app on Vercel.
 
 🔗 Live demo app:
-https://YOUR-APP.vercel.app
+https://twitter-sentiment-analysis-rnn-lstm.vercel.app
 
 💻 GitHub repository (code, report, presentation):
 https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM

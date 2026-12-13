@@ -23,7 +23,7 @@ Excited to share my Deep Learning project at Superior University, Lahore — a s
 The LSTM's gating mechanism clearly remembered context better than the plain RNN — a great practical lesson in why architecture choice matters for sequence data.
 
 🔗 Try the live demo:
-https://YOUR-APP.vercel.app
+https://twitter-sentiment-analysis-rnn-lstm.vercel.app
 
 💻 Full code, report & presentation on GitHub:
 https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM

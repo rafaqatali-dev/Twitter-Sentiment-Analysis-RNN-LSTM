@@ -19,7 +19,7 @@ recent-predictions feed. Background photos: [Unsplash](https://unsplash.com)
 
 | Resource | Link |
 |----------|------|
-| 🌐 Live web app (Vercel) | _Add Vercel URL after deployment_ |
+| 🌐 Live web app (Vercel) | https://twitter-sentiment-analysis-rnn-lstm.vercel.app |
 | 💻 GitHub repository | https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM |
 | 🎥 Demo video (YouTube) | _Add YouTube URL after upload_ |
 | 📄 Project report (PDF) | [docs/REPORT.pdf](docs/REPORT.pdf) |
