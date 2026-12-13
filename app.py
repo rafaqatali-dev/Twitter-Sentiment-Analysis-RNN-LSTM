@@ -42,6 +42,17 @@ LABEL_STYLE = {
 GITHUB_URL = ("https://github.com/rafaqatali-dev/"
               "Twitter-Sentiment-Analysis-RNN-LSTM")
 
+def render(html_str):
+    """st.markdown for HTML, with per-line indentation stripped.
+
+    Streamlit's markdown parser treats lines indented by 4+ spaces as a
+    code block, which would show raw HTML instead of rendering it.
+    """
+    cleaned = "\n".join(line.strip() for line in html_str.splitlines()
+                          if line.strip())
+    st.markdown(cleaned, unsafe_allow_html=True)
+
+
 
 # --------------------------------------------------------------------------- #
 # Model loading / prediction (unchanged logic)
@@ -345,8 +356,8 @@ def main():
     model, vocab, config, metrics = load_predictor()
     labels = config["labels"]
 
-    st.markdown(CSS, unsafe_allow_html=True)
-    st.markdown(background_html(), unsafe_allow_html=True)
+    render(CSS)
+    render(background_html())
 
     if "history" not in st.session_state:
         st.session_state["history"] = []
@@ -354,47 +365,42 @@ def main():
     # ------------------------------ sidebar ------------------------------ #
     with st.sidebar:
         if logo_path.exists():
-            st.markdown(
-                f'<img class="side-logo" src="{img_uri("logo-plane.jpg")}">',
-                unsafe_allow_html=True)
-        st.markdown(
+            render(
+                f'<img class="side-logo" src="{img_uri("logo-plane.jpg")}">')
+        render(
             '<div class="side-title">TweetSentiment<span style="color:#38bdf8">'
             '.AI</span></div><div class="side-sub">Project 02 · Deep Learning'
-            '<br>Superior University, Lahore</div>', unsafe_allow_html=True)
-        st.markdown('<div class="side-h">About this project</div>',
-                    unsafe_allow_html=True)
-        st.markdown(
+            '<br>Superior University, Lahore</div>')
+        render('<div class="side-h">About this project</div>')
+        render(
             '<div class="side-row"><span>Dataset</span><b>14,640 tweets</b></div>'
             '<div class="side-row"><span>Labels</span><b>Neg / Neu / Pos</b></div>'
             '<div class="side-row"><span>Models</span><b>RNN vs LSTM</b></div>'
             f'<div class="side-row"><span>Deployed</span><b>'
             f'{config["best_model"].upper()}</b></div>'
-            '<div class="side-row"><span>Framework</span><b>PyTorch</b></div>',
-            unsafe_allow_html=True)
+            '<div class="side-row"><span>Framework</span><b>PyTorch</b></div>')
         if metrics:
-            st.markdown('<div class="side-h">Test-set results</div>',
-                        unsafe_allow_html=True)
+            render('<div class="side-h">Test-set results</div>')
             for cell in ("rnn", "lstm"):
                 m = metrics["models"][cell]
                 star = " ⭐" if cell == config["best_model"] else ""
-                st.markdown(
+                render(
                     f'<div class="side-row"><span>{cell.upper()}{star}</span>'
                     f'<b>{m["test_accuracy"]:.1%} · F1 '
-                    f'{m["test_macro_f1"]:.3f}</b></div>',
-                    unsafe_allow_html=True)
-        st.markdown('<div class="side-h">Links</div>', unsafe_allow_html=True)
-        st.markdown(
+                    f'{m["test_macro_f1"]:.3f}</b></div>')
+        render('<div class="side-h">Links</div>')
+        render(
             f'- [💻 GitHub repository]({GITHUB_URL})\n'
             '- [🗂️ Dataset on Kaggle]'
             '(https://www.kaggle.com/datasets/crowdflower/'
             'twitter-airline-sentiment)\n'
             f'- [⚖️ Model weights]({GITHUB_URL}/tree/main/models)')
-        st.markdown(
+        render(
             '<div class="side-sub" style="margin-top:1.2rem">Background '
-            'photos: Unsplash</div>', unsafe_allow_html=True)
+            'photos: Unsplash</div>')
 
     # ------------------------------- hero -------------------------------- #
-    st.markdown(f"""
+    render(f"""
     <div class="hero">
       <img class="hero-logo" src="{img_uri('logo-plane.jpg')}" alt="Airplane logo">
       <p class="kicker">Project 02 · Deep Learning · Superior University, Lahore</p>
@@ -412,16 +418,15 @@ def main():
       <p class="author-line">By <b>Rafaqat Ali</b> · Roll No.
         SU92-BSCSM-F23-596 · BS Computer Science · Instructor:
         Prof. Dr. Munir Ahmad</p>
-    </div>""", unsafe_allow_html=True)
+    </div>""")
 
     # ----------------------------- analyzer ------------------------------ #
     with st.container(key="analyzer-card"):
-        st.markdown(
+        render(
             '<p class="sec-title"><span class="live-dot"></span>'
             'Live Model Demonstration</p>'
             '<p class="sec-sub">Pick an example tweet or write your own — '
-            'the trained LSTM analyzes it instantly.</p>',
-            unsafe_allow_html=True)
+            'the trained LSTM analyzes it instantly.</p>')
         cols = st.columns(len(EXAMPLES))
         for col, (dot, example) in zip(cols, EXAMPLES):
             short = example.split(" ", 1)[-1]
@@ -449,18 +454,16 @@ def main():
     if st.session_state["history"]:
         latest = st.session_state["history"][0]
         with st.container(key="result-card"):
-            st.markdown('<p class="sec-title">Prediction</p>',
-                        unsafe_allow_html=True)
-            st.markdown(
+            render('<p class="sec-title">Prediction</p>')
+            render(
                 result_html(latest["label"], latest["probs"], labels,
-                            latest["text"], vocab),
-                unsafe_allow_html=True)
+                            latest["text"], vocab))
 
         if len(st.session_state["history"]) > 1:
             with st.container(key="history-card"):
-                st.markdown('<p class="sec-title">Recent predictions</p>'
+                render('<p class="sec-title">Recent predictions</p>'
                             '<p class="sec-sub">Your latest analyzed tweets '
-                            'in this session.</p>', unsafe_allow_html=True)
+                            'in this session.</p>')
                 items = ""
                 for entry in st.session_state["history"]:
                     icon, color = LABEL_STYLE[entry["label"]]
@@ -474,21 +477,20 @@ def main():
                       <div class="hist-conf">{entry['conf']:.1%} confidence
                         </div></div>
                     </div>"""
-                st.markdown(items, unsafe_allow_html=True)
+                render(items)
                 if st.button("Clear history"):
                     st.session_state["history"] = []
                     st.rerun()
 
     # ------------------------------ dataset ------------------------------ #
     with st.container(key="dataset-card"):
-        st.markdown(
+        render(
             '<p class="sec-title">🗂️ Dataset</p>'
             '<p class="sec-sub"><b>Twitter US Airline Sentiment</b> '
             '(CrowdFlower / Kaggle) — 14,640 tweets about six US airlines, '
             'human-labelled Positive, Neutral, or Negative. Duplicates '
             'removed before splitting (14,427 tweets; 11,541 train / 1,443 '
-            'validation / 1,443 test, stratified).</p>',
-            unsafe_allow_html=True)
+            'validation / 1,443 test, stratified).</p>')
         left, right = st.columns([1.15, 1])
         with left:
             chart = RESULTS / "class_distribution.png"
@@ -497,7 +499,7 @@ def main():
                          caption="Class distribution — 63% negative, handled "
                                  "with balanced class weights.")
         with right:
-            st.markdown("""
+            render("""
             <table class="battle">
               <tr><th>Label</th><th>Tweets</th><th>Share</th></tr>
               <tr><td>🔴 Negative</td><td>9,178</td><td>62.7%</td></tr>
@@ -508,11 +510,11 @@ def main():
             Airlines: United, US Airways, American, Southwest, Delta,
             Virgin America (Feb 2015).<br>
             Licence: CC BY-NC-SA 4.0 — academic, non-commercial use with
-            attribution.</p>""", unsafe_allow_html=True)
+            attribution.</p>""")
 
     # ------------------------------- model ------------------------------- #
     with st.container(key="model-card"):
-        st.markdown(
+        render(
             '<p class="sec-title">🧠 Model architecture</p>'
             '<p class="sec-sub">Both models share the same architecture — '
             'only the recurrent cell differs, so the comparison is fair.</p>'
@@ -534,15 +536,14 @@ def main():
             '(no test leakage).<br>'
             '<b style="color:#fff">Training:</b> PyTorch · Adam (lr 0.001) · '
             'batch 64 · cross-entropy with balanced class weights · gradient '
-            'clipping · early stopping on validation macro-F1.</p>',
-            unsafe_allow_html=True)
+            'clipping · early stopping on validation macro-F1.</p>')
 
     # ------------------------------ results ------------------------------ #
     with st.container(key="results-card"):
-        st.markdown(
+        render(
             '<p class="sec-title">📊 Results — RNN vs LSTM</p>'
             '<p class="sec-sub">Held-out test set (1,443 tweets). Winner '
-            'selected by validation macro-F1.</p>', unsafe_allow_html=True)
+            'selected by validation macro-F1.</p>')
         if metrics:
             rnn, lstm = metrics["models"]["rnn"], metrics["models"]["lstm"]
             rows = [
@@ -555,14 +556,13 @@ def main():
                 f"<tr><td>{name}</td><td>{fmt.format(rnn[key])}</td>"
                 f'<td class="win">{fmt.format(lstm[key])}</td></tr>'
                 for name, key, fmt in rows)
-            st.markdown(
+            render(
                 '<table class="battle"><tr><th>Metric</th>'
                 '<th>Simple RNN</th><th>LSTM ⭐</th></tr>'
                 f"{body}</table>"
                 '<p style="color:#a9bedd;margin-top:.8rem">The LSTM\'s '
                 'gating mechanism remembers context better than a plain RNN '
-                '— it is the model running in the demo above.</p>',
-                unsafe_allow_html=True)
+                '— it is the model running in the demo above.</p>')
         c1, c2 = st.columns(2)
         with c1:
             chart = RESULTS / "training_curves.png"
@@ -577,7 +577,7 @@ def main():
                                  "hardest class, as expected.")
 
     # ------------------------------- links ------------------------------- #
-    st.markdown(f"""
+    render(f"""
     <div class="link-grid">
       <a class="link-card" href="{GITHUB_URL}" target="_blank">
         <span class="ic">💻</span><strong>GitHub Repository</strong>
@@ -596,7 +596,7 @@ def main():
       Superior University, Lahore · Deep Learning · Instructor:
       Prof. Dr. Munir Ahmad<br>
       Built with PyTorch · Streamlit · Background photos: Unsplash
-    </div>""", unsafe_allow_html=True)
+    </div>""")
 
 
 if __name__ == "__main__":
