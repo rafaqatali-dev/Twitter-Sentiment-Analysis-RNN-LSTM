@@ -3,7 +3,7 @@
 ## Title options (pick one)
 1. Twitter Sentiment Analysis with LSTM | Deep Learning Project 02 | Live Demo
 2. RNN vs LSTM — Which Reads Tweets Better? | Sentiment Analysis Project
-3. I Built a Tweet Sentiment Analyzer (PyTorch + Streamlit) | University Project
+3. I Built a Tweet Sentiment Analyzer (PyTorch + Vercel) | University Project
 
 ## Thumbnail text
 `RNN vs LSTM` + `78.2% Accuracy` + tweet/sentiment visual
@@ -35,7 +35,7 @@ matrix. Neutral is the hardest class, which makes sense: neutral tweets
 sit between the two extremes."
 
 **[1:45 – Live demo]**
-"Now the live app, built with Streamlit. Let me type a happy tweet…
+"Now the live web app, deployed on Vercel. Let me type a happy tweet…
 Positive, high confidence. A complaint about a delayed flight… Negative.
 And a simple question about a gate number… Neutral. The app shows
 confidence scores for all three classes."
@@ -53,10 +53,10 @@ Twitter Sentiment Analysis using RNN & LSTM | Deep Learning Project 02
 In this video I present my university Deep Learning project: classifying
 tweets as Positive, Neutral, or Negative. I trained and compared a Simple
 RNN vs an LSTM on 14,640 tweets (Twitter US Airline Sentiment dataset).
-LSTM won with 78.2% test accuracy and is deployed in a live Streamlit app.
+LSTM won with 78.2% test accuracy and is deployed in a live web app on Vercel.
 
 🔗 Live demo app:
-https://YOUR-APP.streamlit.app
+https://YOUR-APP.vercel.app
 
 💻 GitHub repository (code, report, presentation):
 https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM
@@ -75,7 +75,7 @@ https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment
 #SentimentAnalysis #LSTM #RNN #DeepLearning #NLP #PyTorch #TechTrioPK
 
 ## Recording checklist
-- [ ] Record screen: presentation slides → results → live Streamlit app demo
+- [ ] Record screen: presentation slides → results → live Vercel web app demo
 - [ ] Test 3 tweets live (positive / negative / neutral examples in app.py)
 - [ ] Upload, then paste the YouTube URL into README.md + LinkedIn post
 - [ ] Pin a comment with GitHub + live app links

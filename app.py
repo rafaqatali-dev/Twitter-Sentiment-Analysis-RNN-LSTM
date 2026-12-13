@@ -1,7 +1,7 @@
-"""Streamlit demo app — Twitter Sentiment Analysis (RNN vs LSTM).
+"""Optional local Streamlit demo — Twitter Sentiment Analysis (RNN vs LSTM).
 
 Run locally:   streamlit run app.py
-Deployed on Streamlit Community Cloud from this repository.
+The primary deployment is the Vercel web app in web/ (in-browser ONNX inference).
 """
 
 import json
@@ -16,11 +16,11 @@ from src.preprocessing import Vocab
 ROOT = Path(__file__).resolve().parent
 
 EXAMPLES = [
-    "@VirginAmerica plus you've added commercials to the experience... tacky.",
+    "@SouthwestAir just had a great flight #4223 with Damion! He was the best #damionflight4223",
     "@united Thank you for the amazing flight and friendly crew today!",
-    "@AmericanAir flight 1234 to Dallas, what gate does it depart from?",
+    "@AmericanAir Do you happen to know if that plane will be repainted, or fly \"off into the sunset?\"",
+    "@united what a joke. Hang up on customers!!",
     "@SouthwestAir my flight was delayed 4 hours and nobody helped us. Worst experience ever.",
-    "@Delta smooth check-in, on-time departure, comfortable seats. Great job!",
 ]
 
 LABEL_STYLE = {
