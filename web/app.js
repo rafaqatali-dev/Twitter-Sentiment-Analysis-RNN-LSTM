@@ -15,6 +15,13 @@ const EXAMPLES = [
   "@united what a joke. Hang up on customers!!",
   "@SouthwestAir my flight was delayed 4 hours and nobody helped us. Worst experience ever."
 ];
+/* Expected sentiment of each example (for the coloured dot on its card). */
+const EXAMPLE_DOTS = ["🟢", "🟢", "🟡", "🔴", "🔴"];
+const LABEL_STYLE = {
+  negative: ["🔴", "#fb4d6d"],
+  neutral: ["🟡", "#fbbf24"],
+  positive: ["🟢", "#34d399"]
+};
 
 function cleanText(text) {
   return String(text)
@@ -54,22 +61,76 @@ if (typeof document !== "undefined") {
   const inputEl = document.getElementById("tweetInput");
   const btnEl = document.getElementById("analyzeBtn");
   const chipsEl = document.getElementById("exampleChips");
+  const charCountEl = document.getElementById("charCount");
+  const historyBox = document.getElementById("historyBox");
+  const historyList = document.getElementById("historyList");
   let session = null;
   let wordToIdx = null;
+  const history = [];
 
-  EXAMPLES.forEach((example) => {
-    const chip = document.createElement("button");
-    chip.className = "chip";
-    chip.type = "button";
-    chip.textContent = example.length > 52 ? example.slice(0, 52) + "…" : example;
-    chip.title = example;
-    chip.addEventListener("click", () => {
+  /* ----- example tweet cards ----- */
+  EXAMPLES.forEach((example, i) => {
+    const card = document.createElement("button");
+    card.className = "example-card";
+    card.type = "button";
+    card.title = "Click to analyze this tweet";
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.textContent = EXAMPLE_DOTS[i];
+    card.appendChild(dot);
+    card.appendChild(document.createTextNode(example));
+    card.addEventListener("click", () => {
       inputEl.value = example;
+      updateCharCount();
       analyze();
     });
-    chipsEl.appendChild(chip);
+    chipsEl.appendChild(card);
   });
 
+  function updateCharCount() {
+    charCountEl.textContent = inputEl.value.length + " / 280";
+  }
+  inputEl.addEventListener("input", updateCharCount);
+  updateCharCount();
+
+  /* ----- KPI count-up animation ----- */
+  function formatCount(value, format) {
+    if (format === "comma") return Math.round(value).toLocaleString("en-US");
+    if (format === "pct") return value.toFixed(1) + "%";
+    if (format === "f3") return value.toFixed(3);
+    return String(Math.round(value));
+  }
+  document.querySelectorAll(".kpi strong[data-count]").forEach((el) => {
+    const target = parseFloat(el.getAttribute("data-count"));
+    const format = el.getAttribute("data-format");
+    const start = performance.now();
+    const duration = 1500;
+    function tick(now) {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = formatCount(target * eased, format);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+
+  /* ----- scroll-reveal sections ----- */
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add("in");
+          observer.unobserve(e.target);
+        }
+      }),
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  } else {
+    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
+  }
+
+  /* ----- model loading + inference (unchanged logic) ----- */
   async function loadModel() {
     try {
       ort.env.wasm.wasmPaths =
@@ -117,7 +178,7 @@ if (typeof document !== "undefined") {
       );
       const output = await session.run({ input_ids: tensor });
       const probs = softmax(Array.from(output.logits.data));
-      renderResult(probs);
+      renderResult(text, probs);
       statusEl.textContent = "✅ LSTM model ready (runs 100% in your browser)";
       statusEl.classList.add("ready");
     } catch (err) {
@@ -126,25 +187,25 @@ if (typeof document !== "undefined") {
       console.error(err);
     } finally {
       btnEl.disabled = false;
-      btnEl.textContent = "Analyze Sentiment";
+      btnEl.innerHTML = "✈️&nbsp; Analyze Sentiment";
     }
   }
 
-  function renderResult(probs) {
+  function renderResult(text, probs) {
     const best = probs.indexOf(Math.max.apply(null, probs));
     const label = LABELS[best];
-    const style = {
-      negative: ["🔴", "#dc2626"],
-      neutral: ["⚪", "#64748b"],
-      positive: ["🟢", "#16a34a"]
-    }[label];
+    const style = LABEL_STYLE[label];
+    const score = probs[2] - probs[0]; /* positive - negative, in [-1, 1] */
+
     document.getElementById("resultBox").hidden = false;
     document.getElementById("resultIcon").textContent = style[0];
     const labelEl = document.getElementById("resultLabel");
     labelEl.textContent = label.charAt(0).toUpperCase() + label.slice(1);
     labelEl.style.color = style[1];
     document.getElementById("resultConf").textContent =
-      (probs[best] * 100).toFixed(1) + "% confidence";
+      (probs[best] * 100).toFixed(1) + "% confidence · sentiment score " +
+      (score >= 0 ? "+" : "") + score.toFixed(2);
+
     const bars = [
       ["barNegative", "pctNegative", probs[0]],
       ["barNeutral", "pctNeutral", probs[1]],
@@ -152,11 +213,72 @@ if (typeof document !== "undefined") {
     ];
     bars.forEach(([barId, pctId, prob]) => {
       document.getElementById(pctId).textContent = (prob * 100).toFixed(1) + "%";
+      const bar = document.getElementById(barId);
+      bar.style.width = "0%";
       requestAnimationFrame(() => {
-        document.getElementById(barId).style.width = (prob * 100).toFixed(1) + "%";
+        requestAnimationFrame(() => {
+          bar.style.width = (prob * 100).toFixed(1) + "%";
+        });
       });
     });
+
+    /* sentiment meter needle */
+    const needle = document.getElementById("gaugeNeedle");
+    if (needle) {
+      needle.style.transform =
+        "rotate(" + (Math.max(-1, Math.min(1, score)) * 90).toFixed(1) + "deg)";
+    }
+
+    /* token preview: what the model actually sees */
+    const chipsBox = document.getElementById("tokenChips");
+    chipsBox.innerHTML = "";
+    tokenize(text).slice(0, MAX_LEN).forEach((tok) => {
+      const chip = document.createElement("span");
+      const known = Object.prototype.hasOwnProperty.call(wordToIdx, tok);
+      chip.className = "tok" + (known ? "" : " unk");
+      chip.textContent = tok;
+      chip.title = known ? "In vocabulary" : "Unknown word → <unk>";
+      chipsBox.appendChild(chip);
+    });
+
+    /* recent-predictions feed */
+    history.unshift({ text: text, label: label, conf: probs[best] });
+    if (history.length > 8) history.pop();
+    renderHistory();
   }
+
+  function renderHistory() {
+    historyBox.hidden = history.length === 0;
+    historyList.innerHTML = "";
+    history.forEach((entry) => {
+      const style = LABEL_STYLE[entry.label];
+      const item = document.createElement("div");
+      item.className = "hist-item";
+      const badge = document.createElement("span");
+      badge.className = "hist-badge";
+      badge.textContent = style[0] + " " + entry.label;
+      badge.style.background = style[1] + "26";
+      badge.style.color = style[1];
+      badge.style.border = "1px solid " + style[1] + "66";
+      const body = document.createElement("div");
+      const textEl = document.createElement("div");
+      textEl.className = "hist-text";
+      textEl.textContent = entry.text;
+      const confEl = document.createElement("div");
+      confEl.className = "hist-conf";
+      confEl.textContent = (entry.conf * 100).toFixed(1) + "% confidence";
+      body.appendChild(textEl);
+      body.appendChild(confEl);
+      item.appendChild(badge);
+      item.appendChild(body);
+      historyList.appendChild(item);
+    });
+  }
+
+  document.getElementById("clearHistory").addEventListener("click", () => {
+    history.length = 0;
+    renderHistory();
+  });
 
   btnEl.addEventListener("click", analyze);
   inputEl.addEventListener("keydown", (e) => {

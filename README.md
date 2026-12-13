@@ -1,9 +1,16 @@
-# 🐦 Twitter Sentiment Analysis using RNN & LSTM
+# ✈️ Twitter Sentiment Analysis using RNN & LSTM
 
 Classifying tweets as **Positive**, **Neutral**, or **Negative** with recurrent
 neural networks — a Simple RNN and an LSTM trained and compared on real
 Twitter data, with the better model deployed in a live web app on Vercel
 (in-browser inference via ONNX Runtime Web).
+
+The interface (both the Vercel site in `web/` and the local Streamlit demo in
+`app.py`) uses a dark glassmorphism design over a rotating slideshow of
+airplane photographs, with animated KPI cards, a live sentiment meter,
+probability bars, a token preview showing exactly what the model sees, and a
+recent-predictions feed. Background photos: [Unsplash](https://unsplash.com)
+(bundled in `assets/` and `web/assets/`, so everything works offline).
 
 **Project 02 · Deep Learning · Superior University, Lahore**
 **Rafaqat Ali** · Roll No. SU92-BSCSM-F23-596 · Instructor: Prof. Dr. Munir Ahmad
@@ -145,9 +152,10 @@ Twitter-Sentiment-Analysis-RNN-LSTM/
 │   ├── styles.css
 │   ├── app.js              #   ONNX Runtime Web inference
 │   ├── model/              #   lstm_model.onnx + vocab.json
-│   ├── assets/             #   result charts
+│   ├── assets/             #   result charts + airplane background photos
 │   └── docs/               #   REPORT.pdf + PRESENTATION.pptx
-├── app.py                  # Optional local Streamlit demo
+├── app.py                  # Optional local Streamlit demo (same design)
+├── assets/                 # Airplane background photos + logo (Unsplash)
 ├── train.py                # Train & compare RNN vs LSTM
 ├── predict.py              # Command-line prediction
 ├── requirements.txt

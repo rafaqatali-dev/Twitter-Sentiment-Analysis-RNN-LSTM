@@ -9,13 +9,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐦</text></svg>">
+<link rel="icon" href="assets/logo-plane.jpg">
 </head>
 <body>
 
+<!-- Rotating airplane-photo background (crossfade + slow zoom) -->
+<div class="bg-slideshow" aria-hidden="true">
+  <div class="bg-slide"></div><div class="bg-slide"></div><div class="bg-slide"></div>
+  <div class="bg-slide"></div><div class="bg-slide"></div><div class="bg-slide"></div>
+</div>
+<div class="bg-overlay" aria-hidden="true"></div>
+
 <header class="nav">
   <div class="container nav-inner">
-    <a class="brand" href="#top">🐦 TweetSentiment<span>.AI</span></a>
+    <a class="brand" href="#top">
+      <img src="assets/logo-plane.jpg" alt="Airplane logo">
+      TweetSentiment<span>.AI</span>
+    </a>
     <nav class="nav-links">
       <a href="#demo">Live Demo</a>
       <a href="#dataset">Dataset</a>
@@ -29,63 +39,104 @@
 
 <section class="hero" id="top">
   <div class="container">
-    <p class="kicker">PROJECT 02 · DEEP LEARNING · SUPERIOR UNIVERSITY, LAHORE</p>
+    <img class="hero-logo" src="assets/logo-plane.jpg" alt="Airplane logo">
+    <p class="kicker">Project 02 · Deep Learning · Superior University, Lahore</p>
     <h1>Twitter Sentiment Analysis<br>using <span class="grad">RNN &amp; LSTM</span></h1>
     <p class="hero-sub">Can a neural network read a tweet and tell whether the customer is
       happy, neutral, or angry? Two recurrent models were trained and compared on
-      14,640 real tweets — try the winning LSTM live below, running entirely in your browser.</p>
-    <div class="stats">
-      <div class="stat"><strong>14,640</strong><span>tweets dataset</span></div>
-      <div class="stat"><strong>78.2%</strong><span>LSTM test accuracy</span></div>
-      <div class="stat"><strong>0.727</strong><span>LSTM macro-F1</span></div>
-      <div class="stat"><strong>3</strong><span>sentiment classes</span></div>
+      14,640 real airline tweets — try the winning LSTM live below, running entirely
+      in your browser.</p>
+    <div class="kpis">
+      <div class="kpi"><strong data-count="14640" data-format="comma">0</strong><span>Tweets dataset</span></div>
+      <div class="kpi"><strong data-count="78.2" data-format="pct">0</strong><span>LSTM test accuracy</span></div>
+      <div class="kpi"><strong data-count="0.727" data-format="f3">0</strong><span>LSTM macro-F1</span></div>
+      <div class="kpi"><strong data-count="3" data-format="int">0</strong><span>Sentiment classes</span></div>
     </div>
     <div class="hero-cta">
       <a class="btn btn-primary" href="#demo">▶ Try the Live Demo</a>
       <a class="btn btn-ghost" href="docs/REPORT.pdf" target="_blank" rel="noopener">Read the Report</a>
     </div>
-    <p class="hero-author">By <strong>Rafaqat Ali</strong> · Roll No. SU92-BSCSM-F23-596 · BS Computer Science · Instructor: Prof. Dr. Munir Ahmad</p>
+    <p class="author-line">By <b>Rafaqat Ali</b> · Roll No. SU92-BSCSM-F23-596 ·
+      BS Computer Science · Instructor: Prof. Dr. Munir Ahmad</p>
+    <p class="scroll-hint">Scroll to explore ↓</p>
   </div>
 </section>
 
 <section class="section" id="demo">
   <div class="container">
-    <h2>🔴 Live Model Demonstration</h2>
-    <p class="section-sub">The trained LSTM model (exported to ONNX) runs locally in your
-      browser — no server, no waiting. Type any tweet and analyze its sentiment.</p>
+    <div class="glass reveal">
+      <h2 class="sec-title"><span class="live-dot"></span>Live Model Demonstration</h2>
+      <p class="sec-sub">The trained LSTM model (exported to ONNX) runs locally in your
+        browser — no server, no waiting. Pick an example tweet or write your own.</p>
 
-    <div class="demo-card">
       <div class="demo-status" id="modelStatus">⏳ Loading LSTM model…</div>
       <label for="tweetInput" class="demo-label">Enter a tweet</label>
       <textarea id="tweetInput" rows="3" maxlength="280"
         placeholder="e.g. @united Thank you for the amazing flight and friendly crew today!"></textarea>
-      <div class="chips" id="exampleChips"></div>
-      <button class="btn btn-primary btn-analyze" id="analyzeBtn" disabled>Analyze Sentiment</button>
+      <div class="input-meta">
+        <span>Tip: press Ctrl + Enter to analyze</span>
+        <span id="charCount">0 / 280</span>
+      </div>
+      <div class="examples" id="exampleChips"></div>
+      <button class="btn btn-primary btn-analyze" id="analyzeBtn" disabled>✈️&nbsp; Analyze Sentiment</button>
 
       <div class="result" id="resultBox" hidden>
-        <div class="result-head">
-          <span class="result-icon" id="resultIcon">🟢</span>
-          <span class="result-label" id="resultLabel">Positive</span>
-          <span class="result-conf" id="resultConf">99.9% confidence</span>
+        <div class="result-flex">
+          <div class="result-main">
+            <div class="result-label"><span id="resultIcon">🟢</span>
+              <span id="resultLabel">Positive</span></div>
+            <div class="result-conf" id="resultConf">99.9% confidence</div>
+            <div class="bars">
+              <div class="bar-row">
+                <span>Negative</span>
+                <div class="bar-track"><div class="bar-fill fill-negative" id="barNegative"></div></div>
+                <span class="bar-pct" id="pctNegative">0%</span>
+              </div>
+              <div class="bar-row">
+                <span>Neutral</span>
+                <div class="bar-track"><div class="bar-fill fill-neutral" id="barNeutral"></div></div>
+                <span class="bar-pct" id="pctNeutral">0%</span>
+              </div>
+              <div class="bar-row">
+                <span>Positive</span>
+                <div class="bar-track"><div class="bar-fill fill-positive" id="barPositive"></div></div>
+                <span class="bar-pct" id="pctPositive">0%</span>
+              </div>
+            </div>
+          </div>
+          <div class="gauge-wrap">
+            <svg width="230" height="132" viewBox="0 0 230 132" role="img" aria-label="Sentiment meter">
+              <path d="M 25 115 A 90 90 0 0 1 70 37" fill="none" stroke="#fb4d6d"
+                    stroke-width="15" stroke-linecap="round"/>
+              <path d="M 78 32 A 90 90 0 0 1 152 32" fill="none" stroke="#fbbf24"
+                    stroke-width="15" stroke-linecap="round"/>
+              <path d="M 160 37 A 90 90 0 0 1 205 115" fill="none" stroke="#34d399"
+                    stroke-width="15" stroke-linecap="round"/>
+              <g id="gaugeNeedle">
+                <line x1="115" y1="115" x2="115" y2="48" stroke="#ffffff"
+                      stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <circle cx="115" cy="115" r="9" fill="#ffffff"/>
+              <text x="30" y="131" fill="#fda4af" font-size="11" font-weight="700">NEG</text>
+              <text x="102" y="18" fill="#fde68a" font-size="11" font-weight="700">NEU</text>
+              <text x="182" y="131" fill="#6ee7b7" font-size="11" font-weight="700">POS</text>
+            </svg>
+            <div class="gauge-cap">Sentiment meter</div>
+          </div>
         </div>
-        <div class="bars">
-          <div class="bar-row">
-            <span class="bar-name">Negative</span>
-            <div class="bar-track"><div class="bar-fill fill-negative" id="barNegative"></div></div>
-            <span class="bar-pct" id="pctNegative">0%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-name">Neutral</span>
-            <div class="bar-track"><div class="bar-fill fill-neutral" id="barNeutral"></div></div>
-            <span class="bar-pct" id="pctNeutral">0%</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-name">Positive</span>
-            <div class="bar-track"><div class="bar-fill fill-positive" id="barPositive"></div></div>
-            <span class="bar-pct" id="pctPositive">0%</span>
-          </div>
+        <div class="token-chips">
+          <div class="cap">What the model sees — cleaned tokens
+            (<span style="color:#fde68a">amber = unknown word → &lt;unk&gt;</span>):</div>
+          <div id="tokenChips"></div>
         </div>
       </div>
+
+      <div class="history" id="historyBox" hidden>
+        <h3 style="color:#fff;font-family:'Sora',sans-serif;margin-bottom:.8rem">Recent predictions</h3>
+        <div id="historyList"></div>
+        <button class="btn btn-small btn-outline" id="clearHistory" type="button">Clear history</button>
+      </div>
+
       <p class="demo-note">Model: LSTM (Embedding 100 → LSTM 128 → Softmax) · Weights:
         <a href="https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM/tree/main/models" target="_blank" rel="noopener">download from GitHub</a>
         (<code>best_model.pt</code> / <code>lstm_model.onnx</code>)</p>
@@ -93,31 +144,40 @@
   </div>
 </section>
 
-<section class="section section-alt" id="dataset">
+<section class="section" id="dataset">
   <div class="container">
-    <h2>🗂️ Dataset</h2>
-    <p class="section-sub"><strong>Twitter US Airline Sentiment</strong> (CrowdFlower / Kaggle) —
-      14,640 tweets about six US airlines, human-labelled Positive, Neutral, or Negative.
-      Duplicate texts removed before splitting (14,427 tweets; 11,541 train / 1,443 validation / 1,443 test, stratified).</p>
-    <div class="grid-2">
-      <div class="card">
-        <img src="assets/class_distribution.png" alt="Class distribution chart: Negative 9,178 (62.7%), Neutral 3,099 (21.2%), Positive 2,363 (16.1%)">
-        <p class="card-caption">Class distribution — note the imbalance (63% negative), handled with balanced class weights.</p>
-      </div>
-      <div class="card">
-        <h3>Dataset details</h3>
-        <table class="table">
-          <tr><th>Label</th><th>Tweets</th><th>Share</th></tr>
-          <tr><td>🔴 Negative</td><td>9,178</td><td>62.7%</td></tr>
-          <tr><td>⚪ Neutral</td><td>3,099</td><td>21.2%</td></tr>
-          <tr><td>🟢 Positive</td><td>2,363</td><td>16.1%</td></tr>
-        </table>
-        <p>Airlines: United, US Airways, American, Southwest, Delta, Virgin America (Feb 2015).
-           Licence: CC BY-NC-SA 4.0 — academic, non-commercial use with attribution.</p>
-        <p>
-          <a class="btn btn-small btn-primary" href="https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment" target="_blank" rel="noopener">Dataset on Kaggle ↗</a>
-          <a class="btn btn-small btn-outline-dark" href="https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM/blob/main/data/Tweets.csv" target="_blank" rel="noopener">Tweets.csv in Repo ↗</a>
-        </p>
+    <div class="glass reveal">
+      <h2 class="sec-title">🗂️ Dataset</h2>
+      <p class="sec-sub"><strong>Twitter US Airline Sentiment</strong> (CrowdFlower / Kaggle) —
+        14,640 tweets about six US airlines, human-labelled Positive, Neutral, or Negative.
+        Duplicate texts removed before splitting (14,427 tweets; 11,541 train /
+        1,443 validation / 1,443 test, stratified).</p>
+      <div class="grid-2">
+        <div class="card">
+          <img src="assets/class_distribution.png" alt="Class distribution chart: Negative 9,178 (62.7%), Neutral 3,099 (21.2%), Positive 2,363 (16.1%)">
+          <p class="card-caption">Class distribution — note the imbalance (63% negative),
+            handled with balanced class weights.</p>
+        </div>
+        <div class="card">
+          <h3>Dataset details</h3>
+          <table class="battle">
+            <tr><th>Label</th><th>Tweets</th><th>Share</th></tr>
+            <tr><td>🔴 Negative</td><td>9,178</td><td>62.7%</td></tr>
+            <tr><td>🟡 Neutral</td><td>3,099</td><td>21.2%</td></tr>
+            <tr><td>🟢 Positive</td><td>2,363</td><td>16.1%</td></tr>
+          </table>
+          <div class="airline-chips">
+            <span class="tok">✈️ United</span><span class="tok">✈️ US Airways</span>
+            <span class="tok">✈️ American</span><span class="tok">✈️ Southwest</span>
+            <span class="tok">✈️ Delta</span><span class="tok">✈️ Virgin America</span>
+          </div>
+          <p>Tweets collected in February 2015. Licence: CC BY-NC-SA 4.0 —
+             academic, non-commercial use with attribution.</p>
+          <p style="margin-top:1rem">
+            <a class="btn btn-small btn-primary" href="https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment" target="_blank" rel="noopener">Dataset on Kaggle ↗</a>
+            <a class="btn btn-small btn-outline" href="https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM/blob/main/data/Tweets.csv" target="_blank" rel="noopener">Tweets.csv in Repo ↗</a>
+          </p>
+        </div>
       </div>
     </div>
   </div>
@@ -125,55 +185,68 @@
 
 <section class="section" id="model">
   <div class="container">
-    <h2>🧠 Model &amp; Code</h2>
-    <p class="section-sub">Both models share the same architecture — only the recurrent cell differs,
-      so the comparison is fair. Full source code is on GitHub.</p>
-    <div class="pipeline">
-      <div class="pipe-step"><strong>Input</strong><span>word indices<br>(length ≤ 40)</span></div><div class="pipe-arrow">›</div>
-      <div class="pipe-step"><strong>Embedding</strong><span>100-dim word<br>vectors</span></div><div class="pipe-arrow">›</div>
-      <div class="pipe-step pipe-highlight"><strong>RNN / LSTM</strong><span>128 hidden<br>units</span></div><div class="pipe-arrow">›</div>
-      <div class="pipe-step"><strong>Dropout</strong><span>0.3<br>regularisation</span></div><div class="pipe-arrow">›</div>
-      <div class="pipe-step"><strong>Dense + Softmax</strong><span>3 classes<br>Neg / Neu / Pos</span></div>
+    <div class="glass reveal">
+      <h2 class="sec-title">🧠 Model &amp; Code</h2>
+      <p class="sec-sub">Both models share the same architecture — only the recurrent cell
+        differs, so the comparison is fair. Full source code is on GitHub.</p>
+      <div class="pipeline">
+        <div class="pipe"><strong>Input</strong><span>word indices<br>(length ≤ 40)</span></div>
+        <div class="pipe-arrow">›</div>
+        <div class="pipe"><strong>Embedding</strong><span>100-dim word<br>vectors</span></div>
+        <div class="pipe-arrow">›</div>
+        <div class="pipe hot"><strong>RNN / LSTM</strong><span>128 hidden<br>units</span></div>
+        <div class="pipe-arrow">›</div>
+        <div class="pipe"><strong>Dropout</strong><span>0.3<br>regularisation</span></div>
+        <div class="pipe-arrow">›</div>
+        <div class="pipe"><strong>Dense + Softmax</strong><span>3 classes<br>Neg / Neu / Pos</span></div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><h3>🔤 Preprocessing</h3>
+          <p>Lowercase → remove URLs &amp; @mentions → keep hashtag words → strip
+             punctuation. Vocabulary of 5,030 words built on the training split only
+             (no test leakage).</p></div>
+        <div class="card"><h3>🏋️ Training</h3>
+          <p>PyTorch · Adam (lr 0.001) · batch 64 · cross-entropy with balanced class
+             weights · gradient clipping · early stopping on validation macro-F1.</p></div>
+        <div class="card"><h3>🎯 Evaluation</h3>
+          <p>Accuracy <em>and</em> macro-F1 (a majority-class guess already scores ~63%
+             accuracy), per-class precision/recall/F1, and confusion matrices on a
+             held-out test set.</p></div>
+      </div>
+      <p class="center" style="margin-top:1.6rem">
+        <a class="btn btn-primary" href="https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM" target="_blank" rel="noopener">💻 Source Code on GitHub ↗</a>
+      </p>
     </div>
-    <div class="grid-3">
-      <div class="card"><h3>Preprocessing</h3>
-        <p>Lowercase → remove URLs &amp; @mentions → keep hashtag words → strip punctuation.
-           Vocabulary of 5,030 words built on the training split only (no test leakage).</p></div>
-      <div class="card"><h3>Training</h3>
-        <p>PyTorch · Adam (lr 0.001) · batch 64 · cross-entropy with balanced class weights ·
-           gradient clipping · early stopping on validation macro-F1.</p></div>
-      <div class="card"><h3>Evaluation</h3>
-        <p>Accuracy <em>and</em> macro-F1 (a majority-class guess already scores ~63% accuracy),
-           per-class precision/recall/F1, and confusion matrices on a held-out test set.</p></div>
-    </div>
-    <p class="center">
-      <a class="btn btn-primary" href="https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM" target="_blank" rel="noopener">💻 Source Code on GitHub ↗</a>
-    </p>
   </div>
 </section>
 
-<section class="section section-alt" id="results">
+<section class="section" id="results">
   <div class="container">
-    <h2>📊 Results — RNN vs LSTM</h2>
-    <p class="section-sub">Evaluated on the held-out test set (1,443 tweets). Winner selected by validation macro-F1.</p>
-    <div class="card">
-      <table class="table table-results">
-        <tr><th>Metric</th><th>Simple RNN</th><th>LSTM ⭐</th></tr>
-        <tr><td>Validation accuracy</td><td>75.3%</td><td><strong>77.6%</strong></td></tr>
-        <tr><td>Validation macro-F1</td><td>0.693</td><td><strong>0.712</strong></td></tr>
-        <tr><td>Test accuracy</td><td>74.5%</td><td><strong>78.2%</strong></td></tr>
-        <tr><td>Test macro-F1</td><td>0.682</td><td><strong>0.727</strong></td></tr>
-      </table>
-      <p class="card-caption">The LSTM's gating mechanism remembers context better than a plain RNN — it is the model deployed in the live demo above.</p>
-    </div>
-    <div class="grid-2">
+    <div class="glass reveal">
+      <h2 class="sec-title">📊 Results — RNN vs LSTM</h2>
+      <p class="sec-sub">Evaluated on the held-out test set (1,443 tweets).
+        Winner selected by validation macro-F1.</p>
       <div class="card">
-        <img src="assets/training_curves.png" alt="Training and validation loss and accuracy curves for RNN and LSTM">
-        <p class="card-caption">Training curves (loss &amp; accuracy).</p>
+        <table class="battle">
+          <tr><th>Metric</th><th>Simple RNN</th><th>LSTM ⭐</th></tr>
+          <tr><td>Validation accuracy</td><td>75.3%</td><td class="win">77.6%</td></tr>
+          <tr><td>Validation macro-F1</td><td>0.693</td><td class="win">0.712</td></tr>
+          <tr><td>Test accuracy</td><td>74.5%</td><td class="win">78.2%</td></tr>
+          <tr><td>Test macro-F1</td><td>0.682</td><td class="win">0.727</td></tr>
+        </table>
+        <p class="card-caption">The LSTM's gating mechanism remembers context better than a
+          plain RNN — it is the model deployed in the live demo above.</p>
       </div>
-      <div class="card">
-        <img src="assets/confusion_matrix_lstm.png" alt="LSTM confusion matrix on the test set">
-        <p class="card-caption">LSTM confusion matrix — neutral is the hardest class, as expected.</p>
+      <div class="grid-2-eq">
+        <div class="card">
+          <img src="assets/training_curves.png" alt="Training and validation loss and accuracy curves for RNN and LSTM">
+          <p class="card-caption">Training curves (loss &amp; accuracy).</p>
+        </div>
+        <div class="card">
+          <img src="assets/confusion_matrix_lstm.png" alt="LSTM confusion matrix on the test set">
+          <p class="card-caption">LSTM confusion matrix — neutral is the hardest class,
+            as expected.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -181,36 +254,39 @@
 
 <section class="section" id="links">
   <div class="container">
-    <h2>🔗 Project Links</h2>
-    <p class="section-sub">Everything for this project in one place.</p>
-    <div class="grid-3">
-      <a class="link-card" href="https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM" target="_blank" rel="noopener">
-        <span class="link-icon">💻</span><strong>GitHub Repository</strong>
-        <span>Source code, dataset &amp; trained model weights</span></a>
-      <a class="link-card" href="docs/REPORT.pdf" target="_blank" rel="noopener">
-        <span class="link-icon">📄</span><strong>Project Report (PDF)</strong>
-        <span>Problem, dataset, architecture, training &amp; results</span></a>
-      <a class="link-card" href="docs/PRESENTATION.pptx">
-        <span class="link-icon">📊</span><strong>Presentation (PPTX)</strong>
-        <span>11 slides with speaker notes</span></a>
-      <a class="link-card" href="https://www.youtube.com/@TechTrioPK" target="_blank" rel="noopener">
-        <span class="link-icon">🎥</span><strong>YouTube Demo Video</strong>
-        <span>Presentation voiceover on TechTrioPK</span></a>
-      <a class="link-card" href="https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment" target="_blank" rel="noopener">
-        <span class="link-icon">🗂️</span><strong>Dataset (Kaggle)</strong>
-        <span>Twitter US Airline Sentiment</span></a>
-      <a class="link-card" href="https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM/tree/main/models" target="_blank" rel="noopener">
-        <span class="link-icon">⚖️</span><strong>Model Weights</strong>
-        <span>best_model.pt · lstm_model.onnx · vocab.json</span></a>
+    <div class="glass reveal">
+      <h2 class="sec-title">🔗 Project Links</h2>
+      <p class="sec-sub">Everything for this project in one place.</p>
+      <div class="link-grid">
+        <a class="link-card" href="https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM" target="_blank" rel="noopener">
+          <span class="ic">💻</span><strong>GitHub Repository</strong>
+          <span>Source code, dataset &amp; trained model weights</span></a>
+        <a class="link-card" href="docs/REPORT.pdf" target="_blank" rel="noopener">
+          <span class="ic">📄</span><strong>Project Report (PDF)</strong>
+          <span>Problem, dataset, architecture, training &amp; results</span></a>
+        <a class="link-card" href="docs/PRESENTATION.pptx">
+          <span class="ic">📊</span><strong>Presentation (PPTX)</strong>
+          <span>11 slides with speaker notes</span></a>
+        <a class="link-card" href="https://www.youtube.com/@TechTrioPK" target="_blank" rel="noopener">
+          <span class="ic">🎥</span><strong>YouTube Demo Video</strong>
+          <span>Presentation voiceover on TechTrioPK</span></a>
+        <a class="link-card" href="https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment" target="_blank" rel="noopener">
+          <span class="ic">🗂️</span><strong>Dataset (Kaggle)</strong>
+          <span>Twitter US Airline Sentiment</span></a>
+        <a class="link-card" href="https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM/tree/main/models" target="_blank" rel="noopener">
+          <span class="ic">⚖️</span><strong>Model Weights</strong>
+          <span>best_model.pt · lstm_model.onnx · vocab.json</span></a>
+      </div>
     </div>
   </div>
 </section>
 
 <footer class="footer">
   <div class="container">
-    <p><strong>Rafaqat Ali</strong> · Roll No. SU92-BSCSM-F23-596 · BS Computer Science</p>
+    <p><b>Rafaqat Ali</b> · Roll No. SU92-BSCSM-F23-596 · BS Computer Science</p>
     <p>Superior University, Lahore · Deep Learning · Instructor: Prof. Dr. Munir Ahmad</p>
-    <p class="footer-small">Built with PyTorch · ONNX Runtime Web · Deployed on Vercel</p>
+    <p class="footer-small">Built with PyTorch · ONNX Runtime Web · Deployed on Vercel ·
+      Background photos: Unsplash</p>
   </div>
 </footer>
 
