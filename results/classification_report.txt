@@ -1,0 +1,21 @@
+===== RNN (test set) =====
+              precision    recall  f1-score   support
+
+    Negative     0.8590    0.8183    0.8381       908
+     Neutral     0.5291    0.5654    0.5466       306
+    Positive     0.6335    0.6943    0.6625       229
+
+    accuracy                         0.7450      1443
+   macro avg     0.6738    0.6927    0.6824      1443
+weighted avg     0.7532    0.7450    0.7484      1443
+
+===== LSTM (test set) =====
+              precision    recall  f1-score   support
+
+    Negative     0.8647    0.8513    0.8579       908
+     Neutral     0.6169    0.5948    0.6057       306
+    Positive     0.6811    0.7555    0.7164       229
+
+    accuracy                         0.7817      1443
+   macro avg     0.7209    0.7339    0.7266      1443
+weighted avg     0.7830    0.7817    0.7820      1443

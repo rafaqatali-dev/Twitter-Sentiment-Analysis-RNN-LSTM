@@ -1,0 +1,8 @@
+# CPU-only PyTorch keeps installation light on Windows and Streamlit Cloud.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.0
+streamlit>=1.30
+pandas>=1.5
+numpy>=1.24
+scikit-learn>=1.2
+matplotlib>=3.6

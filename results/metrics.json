@@ -1,0 +1,69 @@
+{
+  "dataset": {
+    "name": "Twitter US Airline Sentiment",
+    "total_tweets_raw": 14640,
+    "tweets_after_dedup": 14427,
+    "label_counts_raw": {
+      "negative": 9178,
+      "neutral": 3099,
+      "positive": 2363
+    },
+    "split": {
+      "train": 11541,
+      "val": 1443,
+      "test": 1443
+    },
+    "vocab_size": 5030
+  },
+  "models": {
+    "rnn": {
+      "val_accuracy": 0.7526,
+      "val_macro_f1": 0.6926,
+      "test_accuracy": 0.745,
+      "test_macro_f1": 0.6824,
+      "test_confusion_matrix": [
+        [
+          743,
+          117,
+          48
+        ],
+        [
+          89,
+          173,
+          44
+        ],
+        [
+          33,
+          37,
+          159
+        ]
+      ],
+      "epochs_trained": 15
+    },
+    "lstm": {
+      "val_accuracy": 0.7755,
+      "val_macro_f1": 0.7121,
+      "test_accuracy": 0.7817,
+      "test_macro_f1": 0.7266,
+      "test_confusion_matrix": [
+        [
+          773,
+          93,
+          42
+        ],
+        [
+          85,
+          182,
+          39
+        ],
+        [
+          36,
+          20,
+          173
+        ]
+      ],
+      "epochs_trained": 12
+    }
+  },
+  "best_model_by_val_macro_f1": "lstm"
+}
