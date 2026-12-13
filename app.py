@@ -42,6 +42,14 @@ LABEL_STYLE = {
 GITHUB_URL = ("https://github.com/rafaqatali-dev/"
               "Twitter-Sentiment-Analysis-RNN-LSTM")
 
+def pct(value):
+    """Format a fraction as a percentage, rounding half-up (0.7755 -> 77.6%)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    q = (Decimal(str(value)) * 100).quantize(Decimal("0.1"),
+                                              rounding=ROUND_HALF_UP)
+    return f"{q}%"
+
+
 def render(html_str):
     """st.markdown for HTML, with per-line indentation stripped.
 
@@ -386,7 +394,7 @@ def main():
                 star = " ⭐" if cell == config["best_model"] else ""
                 render(
                     f'<div class="side-row"><span>{cell.upper()}{star}</span>'
-                    f'<b>{m["test_accuracy"]:.1%} · F1 '
+                    f'<b>{pct(m["test_accuracy"])} · F1 '
                     f'{m["test_macro_f1"]:.3f}</b></div>')
         render('<div class="side-h">Links</div>')
         render(
@@ -547,14 +555,15 @@ def main():
         if metrics:
             rnn, lstm = metrics["models"]["rnn"], metrics["models"]["lstm"]
             rows = [
-                ("Validation accuracy", "val_accuracy", "{:.1%}"),
-                ("Validation macro-F1", "val_macro_f1", "{:.3f}"),
-                ("Test accuracy", "test_accuracy", "{:.1%}"),
-                ("Test macro-F1", "test_macro_f1", "{:.3f}"),
+                ("Validation accuracy", "val_accuracy", pct),
+                ("Validation macro-F1", "val_macro_f1",
+                 lambda v: f"{v:.3f}"),
+                ("Test accuracy", "test_accuracy", pct),
+                ("Test macro-F1", "test_macro_f1", lambda v: f"{v:.3f}"),
             ]
             body = "".join(
-                f"<tr><td>{name}</td><td>{fmt.format(rnn[key])}</td>"
-                f'<td class="win">{fmt.format(lstm[key])}</td></tr>'
+                f"<tr><td>{name}</td><td>{fmt(rnn[key])}</td>"
+                f'<td class="win">{fmt(lstm[key])}</td></tr>'
                 for name, key, fmt in rows)
             render(
                 '<table class="battle"><tr><th>Metric</th>'
