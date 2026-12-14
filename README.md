@@ -21,7 +21,7 @@ recent-predictions feed. Background photos: [Unsplash](https://unsplash.com)
 |----------|------|
 | 🌐 Live web app (Vercel) | https://twitter-sentiment-analysis-rnn-lstm.vercel.app |
 | 💻 GitHub repository | https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM |
-| 🎥 Demo video (YouTube) | _Add YouTube URL after upload_ |
+| 🎥 Demo video (YouTube) | https://youtu.be/TwznFeXSYaU |
 | 📄 Project report (PDF) | [docs/REPORT.pdf](docs/REPORT.pdf) |
 | 📊 Presentation (PPTX) | [docs/PRESENTATION.pptx](docs/PRESENTATION.pptx) |
 | 🗂️ Dataset (Kaggle) | https://www.kaggle.com/datasets/crowdflower/twitter-airline-sentiment |

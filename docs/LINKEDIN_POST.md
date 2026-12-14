@@ -29,7 +29,7 @@ https://twitter-sentiment-analysis-rnn-lstm.vercel.app
 https://github.com/rafaqatali-dev/Twitter-Sentiment-Analysis-RNN-LSTM
 
 🎥 Watch the demo video:
-https://youtu.be/YOUR-VIDEO-ID
+https://youtu.be/TwznFeXSYaU
 
 Built with PyTorch + ONNX + Vercel. Feedback and suggestions are welcome!
 
