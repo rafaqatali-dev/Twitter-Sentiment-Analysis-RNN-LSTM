@@ -15,8 +15,6 @@ const EXAMPLES = [
   "@united what a joke. Hang up on customers!!",
   "@SouthwestAir my flight was delayed 4 hours and nobody helped us. Worst experience ever."
 ];
-/* Expected sentiment of each example (for the coloured dot on its card). */
-const EXAMPLE_DOTS = ["🟢", "🟢", "🟡", "🔴", "🔴"];
 const LABEL_STYLE = {
   negative: ["🔴", "#fb4d6d"],
   neutral: ["🟡", "#fbbf24"],
@@ -73,19 +71,21 @@ if (typeof document !== "undefined") {
     const card = document.createElement("button");
     card.className = "example-card";
     card.type = "button";
-    card.title = "Click to analyze this tweet";
-    const dot = document.createElement("span");
-    dot.className = "dot";
-    dot.textContent = EXAMPLE_DOTS[i];
-    card.appendChild(dot);
+    card.title = "Click to load this tweet, then press Analyze";
     card.appendChild(document.createTextNode(example));
     card.addEventListener("click", () => {
       inputEl.value = example;
       updateCharCount();
-      analyze();
+      hideResult();
+      btnEl.focus();
     });
     chipsEl.appendChild(card);
   });
+
+  function hideResult() {
+    const box = document.getElementById("resultBox");
+    if (box) box.hidden = true;
+  }
 
   function updateCharCount() {
     charCountEl.textContent = inputEl.value.length + " / 280";

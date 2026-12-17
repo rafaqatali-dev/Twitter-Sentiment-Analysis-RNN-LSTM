@@ -23,20 +23,20 @@ ASSETS = ROOT / "assets"
 RESULTS = ROOT / "results"
 
 EXAMPLES = [
-    ("🟢", "@SouthwestAir just had a great flight #4223 with Damion! "
+    ("", "@SouthwestAir just had a great flight #4223 with Damion! "
            "He was the best #damionflight4223"),
-    ("🟢", "@united Thank you for the amazing flight and friendly crew today!"),
-    ("🟡", "@AmericanAir Do you happen to know if that plane will be "
+    ("", "@united Thank you for the amazing flight and friendly crew today!"),
+    ("", "@AmericanAir Do you happen to know if that plane will be "
            "repainted, or fly \"off into the sunset?\""),
-    ("🔴", "@united what a joke. Hang up on customers!!"),
-    ("🔴", "@SouthwestAir my flight was delayed 4 hours and nobody helped "
+    ("", "@united what a joke. Hang up on customers!!"),
+    ("", "@SouthwestAir my flight was delayed 4 hours and nobody helped "
            "us. Worst experience ever."),
 ]
 
 LABEL_STYLE = {
-    "negative": ("🔴", "#fb4d6d"),
-    "neutral": ("🟡", "#fbbf24"),
-    "positive": ("🟢", "#34d399"),
+    "negative": ("", "#fb4d6d"),
+    "neutral": ("", "#fbbf24"),
+    "positive": ("", "#34d399"),
 }
 
 GITHUB_URL = ("https://github.com/rafaqatali-dev/"
@@ -465,9 +465,10 @@ def main():
         cols = st.columns(len(EXAMPLES))
         for col, (dot, example) in zip(cols, EXAMPLES):
             short = example.split(" ", 1)[-1]
-            if col.button(f"{dot} {short[:26]}…", help=example,
+            if col.button(f"✈️ {short[:26]}…", help=example,
                           width="stretch"):
                 st.session_state["tweet"] = example
+                st.session_state["show_result"] = False
         text = st.text_area(
             "Enter a tweet", key="tweet", height=96, max_chars=280,
             placeholder="e.g. @united Thank you for the amazing flight and "
@@ -485,8 +486,9 @@ def main():
                 "text": text.strip(), "label": label,
                 "conf": max(probs), "probs": probs})
             st.session_state["history"] = st.session_state["history"][:8]
+            st.session_state["show_result"] = True
 
-    if st.session_state["history"]:
+    if st.session_state["history"] and st.session_state.get("show_result", True):
         latest = st.session_state["history"][0]
         with st.container(key="result-card"):
             render('<p class="sec-title">Prediction</p>')
